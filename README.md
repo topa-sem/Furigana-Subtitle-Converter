@@ -4,10 +4,21 @@ Turns Japanese `.srt` subtitles into `.ass` subtitles with **furigana**: small h
 printed above every kanji. Any player that renders ASS shows them: mpv, VLC, MPC-HC/BE,
 PotPlayer and others.
 
-```
- きょう  ひとり  とうきょう  い
- 今日は 一人で 東京へ 行った。
-```
+## Preview
+
+<p align="center">
+  <img src="docs/images/preview-could-you-come-again.jpg" width="49%"
+       alt="Video frame with the English line 'could you come again?' at the top and the Japanese line また来てもらえますか？ at the bottom, with the furigana き above 来">
+  <img src="docs/images/preview-what-are-you-drawing.jpg" width="49%"
+       alt="Video frame with the English line 'What are you drawing?' at the top and the Japanese line 何を描いているのですか？ at the bottom, with furigana なに above 何 and えが above 描">
+</p>
+<p align="center"><em>Played in VLC: Japanese with furigana at the bottom, English subtitles merged in at the top.</em></p>
+
+<p align="center">
+  <img src="docs/images/app-window.png" width="85%"
+       alt="The converter window: a list of subtitle files, settings tabs for appearance, English subtitles and readings, a live preview of the subtitle style, and the conversion log">
+</p>
+<p align="center"><em>The app: add files or whole folders, adjust the style with a live preview, then convert.</em></p>
 
 ## Install
 
