@@ -1,0 +1,7 @@
+# User dictionary: one entry per line, "word<TAB>reading" (a comma or space also works).
+# Entries always win over the automatic readings. Use it for character names, place names,
+# or any word the dictionary reads wrong. Readings may be hiragana or katakana.
+# Okurigana is split off automatically: 承る<TAB>うけたまわる puts うけたまわ over 承.
+炭治郎	たんじろう
+禰豆子	ねずこ
+鬼殺隊	きさつたい

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "furigana-ass"
+dynamic = ["version"]
+description = "Convert Japanese SRT subtitles to ASS subtitles with furigana above the kanji"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fonttools>=4.40",
+    "sudachipy>=0.6",
+    "sudachidict_core",
+    "pillow>=10.1",
+]
+
+[project.optional-dependencies]
+kakasi = ["pykakasi>=2.2"]  # optional, lighter and less accurate reading engine
+
+[project.scripts]
+furigana-ass = "furigana_ass.cli:main"
+
+[project.gui-scripts]
+furigana-ass-gui = "furigana_ass.gui:main"
+
+[tool.setuptools]
+packages = ["furigana_ass"]
+
+[tool.setuptools.package-data]
+furigana_ass = ["*.png", "*.ico"]
+
+[tool.setuptools.dynamic]
+version = { attr = "furigana_ass.__version__" }

@@ -1,0 +1,36 @@
+1
+00:00:01,100 --> 00:00:04,000
+I went to Tokyo by myself today.
+
+2
+00:00:04,600 --> 00:00:08,000
+Mom is in the kitchen,
+making dinner.
+
+3
+00:00:08,500 --> 00:00:11,000
+What are you doing?
+
+4
+00:00:11,500 --> 00:00:14,000
+I'm studying Japanese.
+
+5
+00:00:14,500 --> 00:00:17,500
+[Narrator] Certainly. Please wait a moment.
+
+6
+00:00:18,000 --> 00:00:21,000
+Are you okay? You're not hurt, are you?
+
+7
+00:00:21,500 --> 00:00:25,000
+Yesterday, for the first time in a month, I celebrated my twentieth birthday with everyone who had helped me get here.
+
+8
+00:00:25,500 --> 00:00:29,000
+"AI is amazing, isn't it?" she said.
+
+9
+00:00:29,500 --> 00:00:33,000
+How many people were there all day?
