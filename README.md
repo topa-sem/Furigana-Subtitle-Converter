@@ -162,12 +162,36 @@ words (炭治郎, 鬼殺隊). Put corrections in a UTF-8 text file, one `word<TA
 These entries always win. Okurigana is handled automatically: `承る	うけたまわる` puts
 うけたまわ above 承.
 
-On top of the dictionary engine, a few built-in corrections tune readings for dialogue:
-- 何 is read as なに or なん depending on the next word.
-- 私 is read as わたし, 明日 as あした, and 日本 as にほん.
-- 言う is read as い, and words such as 一日中, 一昨日, 二十日 and 一ヶ月 get their usual readings.
+On top of the dictionary engine, built-in rules choose readings from the surrounding words.
 
-`--no-fixes` turns these off.
+**Numbers with counters.** A counter's sound depends on the number in front of it, so the reading
+is worked out for the whole expression:
+
+| | |
+|---|---|
+| 分 / 本 / 匹 / 杯 | 1分 いっぷん, 3分 さんぷん, 2分 にふん · 3本 さんぼん, 6本 ろっぽん · 3匹 さんびき · 1杯 いっぱい |
+| 回 / 階 / 個 / ヶ月 | 6回 ろっかい · 3階 さんがい · 10個 じゅっこ · 6ヶ月 ろっかげつ |
+| 歳 / 足 / 軒 / 泊 | 8歳 はっさい, 20歳 はたち · 3足 さんぞく · 3軒 さんげん · 3泊 さんぱく |
+| 日 / 月 / 時 / 人 | 2日 ふつか, 20日 はつか, 4月1日 ついたち · 4月 しがつ, 9月 くがつ · 4時 よじ · 1人 ひとり, 4人 よにん |
+| Compounds | 4時間 よじかん · 1週間 いっしゅうかん · 2日間 ふつかかん · 3人分 さんにんぶん · 2回目 にかいめ |
+| Other forms | 何本 なんぼん, 何分 なんぷん · 1000本 せんぼん · 三分の一 さんぶんのいち · ２０２４年, 1,000円 |
+
+Numbers written with digits up to 99 get one reading over the whole expression (`10分` → じゅっぷん).
+Bigger numbers get it over the counter only (`2024年` → ねん). Kanji numbers are split
+(三[さん]本[ぼん]) unless the reading can't be split (二日 → ふつか, 一人 → ひとり). Words where a
+number isn't a count keep their dictionary reading: 十分だ (じゅうぶん, "enough"), 一人前, 三日月.
+
+**Other words read by context:**
+- 何 → なに / なん (何を, 何で).
+- 何時 → なんじ / いつ (今何時？, 何時から).
+- 開く → あく / ひらく (ドアが開いた, 店を開いた).
+- 中 → じゅう / ちゅう (世界中, 一年中, 会議中).
+- 人気 → ひとけ in 人気のない場所.
+- 辛い → からい when the line is about food, otherwise つらい.
+- Dialogue-style readings: 私 わたし, 明日 あした, 明後日 あさって, 日本 にほん, 言う い, 一昨日 おととい.
+
+Some readings can't be decided from the words alone; add those to the user dictionary.
+`--no-fixes` turns all of these rules off.
 
 ## How it works
 

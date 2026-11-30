@@ -76,7 +76,8 @@ class Segment:
 class Token:
     surface: str
     reading: str  # katakana or hiragana; may be empty when unknown
-    pos: str = ""  # coarse part of speech (Sudachi only), e.g. 名詞, 接尾辞
+    pos: str = ""  # part of speech, two levels (Sudachi only), e.g. 名詞-数詞, 接尾辞-名詞的, 動詞-一般
+    segments: list[Segment] | None = None  # furigana already split (numbers + counters)
 
 
 # --- reading alignment -------------------------------------------------------------
@@ -172,7 +173,7 @@ class _SudachiEngine:
 
     def tokenize(self, text: str) -> list[Token]:
         return [
-            Token(m.surface(), m.reading_form(), m.part_of_speech()[0])
+            Token(m.surface(), m.reading_form(), "-".join(m.part_of_speech()[:2]))
             for m in self._tok.tokenize(text)
         ]
 
@@ -234,30 +235,145 @@ BUILTIN_FIXES: dict[str, str] = {
     "今日中": "きょうじゅう",
     "一昨日": "おととい",
     "一昨年": "おととし",
-    "二十日": "はつか",
-    "一ヶ月": "いっかげつ",
-    "一ケ月": "いっかげつ",
-    "六ヶ月": "ろっかげつ",
-    "六ケ月": "ろっかげつ",
-    "十ヶ月": "じゅっかげつ",
-    "十ケ月": "じゅっかげつ",
+    "明後日": "あさって",
+    "明々後日": "しあさって",
+    "明明後日": "しあさって",
+    "三日月": "みかづき",
+    "家中": "いえじゅう",
+    "体中": "からだじゅう",
+    "階": "かい",  # not きざはし (a counter after a number is handled by the number rules)
 }
 
 # A lone 何 is なん before these (なんだ, なんで, なんの, なんと, なんて, なんなの ...) and before
 # counters (何|年 → なんねん); otherwise なに (なにを, なにが, なにか, なにこれ, なに言って, なに？).
 _NAN_NEXT = tuple("だでどのとてなねじぞら")
 
+# 何時 is なんじ ("what time") before these words, otherwise いつ ("when": 何時から, 何時まで, 何時か).
+_NANJI_NEXT = {"に", "です", "だ", "だっけ", "頃", "ごろ", "過ぎ", "半", "何", "？", "?", "って", "なの", "かな",
+               "でしょう", "でしょ", "ぐらい", "くらい"}
+# 辛い is からい (spicy) rather than つらい (painful) when the line talks about food.
+_FOOD = ("カレー", "ラーメン", "料理", "味", "食べ", "唐辛子", "とうがらし", "ソース", "キムチ", "麻婆",
+         "わさび", "山葵", "胡椒", "スープ", "激辛", "タレ", "鍋", "辛口", "スパイス")
+# 中 is じゅう ("throughout") after these, ちゅう ("during") after activities (会議中, 仕事中).
+_THROUGHOUT = {"世界", "日本", "国", "町", "街", "村", "島", "部屋", "学校", "会社", "店", "東京", "地球",
+               "宇宙", "城", "屋敷", "家族", "クラス", "一年", "一日", "一晩", "一週間", "年", "夜", "体"}
+_PUNCT = set("。、！？!?…「」『』（）()・,.　 ")
+
+
+def _prev_clause(tokens: list[Token], i: int):
+    """Tokens before index i, back to the start of the clause (stops at punctuation)."""
+    for j in range(i - 1, -1, -1):
+        if tokens[j].surface in _PUNCT or (tokens[j].surface and tokens[j].surface[-1] in "。、！？!?"):
+            return
+        yield tokens[j]
+
 
 def _apply_builtin_rules(tokens: list[Token]) -> list[Token]:
+    line = "".join(t.surface for t in tokens)
     out = []
     for i, tok in enumerate(tokens):
+        nxt = tokens[i + 1] if i + 1 < len(tokens) else None
+        hira = to_hiragana(tok.reading)
         if tok.surface == "何":
-            nxt = tokens[i + 1] if i + 1 < len(tokens) else None
-            nan = nxt is not None and (nxt.surface.startswith(_NAN_NEXT) or nxt.pos == "接尾辞")
+            nan = nxt is not None and (nxt.surface.startswith(_NAN_NEXT) or nxt.pos.startswith("接尾辞"))
             tok = Token(tok.surface, "なん" if nan else "なに", tok.pos)
-        elif tok.surface.startswith("言") and to_hiragana(tok.reading).startswith("ゆ"):
+        elif tok.surface.startswith("言") and hira.startswith("ゆ"):
             # Sudachi gives the pronunciation ゆう for 言う; furigana should be い.
-            tok = Token(tok.surface, "い" + to_hiragana(tok.reading)[1:], tok.pos)
+            tok = Token(tok.surface, "い" + hira[1:], tok.pos)
+        elif tok.surface == "何時":
+            # 今何時？ / 何時に会う → なんじ; 何時から / 何時まで → いつ
+            prev = tokens[i - 1].surface if i else ""
+            nanji = prev.endswith("今") or nxt is None or nxt.surface in _NANJI_NEXT or nxt.surface.startswith("です")
+            tok = Token(tok.surface, "なんじ" if nanji else "いつ", tok.pos)
+        elif tok.surface.startswith("開") and hira.startswith("ひら") and tok.pos.startswith("動詞"):
+            # 開く: ひらく with an object (店を開いた, 本を開いて); あく otherwise (ドアが開いた, 開いてる).
+            if not any(t.surface == "を" for t in _prev_clause(tokens, i)) and "花" not in line:
+                tok = Token(tok.surface, "あ" + hira[2:], tok.pos)
+        elif tok.surface == "人気" and nxt is not None and nxt.surface == "の" and i + 2 < len(tokens) \
+                and tokens[i + 2].surface in ("ない", "無い", "なく", "無く", "なかっ", "無かっ"):
+            tok = Token(tok.surface, "ひとけ", tok.pos)  # 人気のない場所 (deserted)
+        elif tok.surface.startswith("辛") and hira.startswith("つら") and any(f in line for f in _FOOD):
+            tok = Token(tok.surface, "から" + hira[2:], tok.pos)
+        out.append(tok)
+    return out
+
+
+def _apply_numbers(tokens: list[Token]) -> list[Token]:
+    """Give number + counter expressions their context-dependent reading (いっぷん, さんぼん, ふつか...)."""
+    from .numbers import COUNTER_PATTERN, NUMBER_PATTERN, counter_reading, number_reading, parse_number
+
+    text = "".join(t.surface for t in tokens)
+    offsets = [0]
+    for t in tokens:
+        offsets.append(offsets[-1] + len(t.surface))
+    index_at = {off: i for i, off in enumerate(offsets)}
+    replace: dict[int, tuple[int, Token]] = {}  # first token index -> (end index, merged token)
+
+    for m in re.finditer(rf"(?<![0-9０-９.,，．])({NUMBER_PATTERN})({COUNTER_PATTERN})?", text):
+        num_text, counter = m.group(1), m.group(2) or ""
+        start, num_end = m.start(), m.start() + len(num_text)
+        if start not in index_at or num_end not in index_at:
+            continue  # the number is part of a word (一緒, 一人前, 十分だ ...)
+        end = m.end()
+        # The counter must end on a token boundary; try shorter counters (時間目 -> 時間) if not.
+        while counter and end not in index_at:
+            shorter = re.match(rf"({COUNTER_PATTERN})", counter[:-1])
+            counter = shorter.group(1) if shorter else ""
+            end = num_end + len(counter)
+        i0, i1 = index_at[start], index_at[end]
+        if counter and i1 - i0 < 2:
+            continue  # one dictionary word (何本, 1人): its own reading is right
+        try:
+            n = parse_number(num_text)
+        except ValueError:
+            continue
+        is_digits = num_text[0] not in "〇零一二三四五六七八九十百千万億兆何"
+        if not counter:
+            # A bare kanji number: read it ourselves (Sudachi sometimes gives odd ones like 二十 ニトウ).
+            if is_digits or n is None or len(num_text) < 2:
+                continue
+            replace[i0] = (i1, Token(num_text, number_reading(n), "名詞-数詞", [Segment(num_text, number_reading(n))]))
+            continue
+        if counter == "分" and re.match(rf"の(?:{NUMBER_PATTERN})", text[end:]):
+            num, cnt, fused = (number_reading(n) if n is not None else "なん"), "ぶん", False  # 三分の一
+        else:
+            date = counter == "日" and bool(re.search(r"(?:[0-9０-９]+|[〇一二三四五六七八九十]+)月$", text[:start]))
+            num, cnt, fused = counter_reading(n, counter, date=date)
+        surface = num_text + counter
+        if is_digits and (fused or n <= 99):
+            segs = [Segment(surface, num + cnt)]  # 10分 → じゅっぷん over the whole thing
+        elif is_digits:
+            segs = [Segment(num_text)] + align_reading(counter, cnt)  # 2024年: ねん over 年 only
+        elif fused:
+            segs = [Segment(surface, num + cnt)]  # 二日 → ふつか, 一人 → ひとり
+        else:
+            segs = [Segment(num_text, num)] + align_reading(counter, cnt)  # 三[さん]本[ぼん]
+        replace[i0] = (i1, Token(surface, num + cnt, "名詞-数詞", segs))
+
+    out: list[Token] = []
+    i = 0
+    while i < len(tokens):
+        if i in replace:
+            end, tok = replace[i]
+            out.append(tok)
+            i = end
+        else:
+            out.append(tokens[i])
+            i += 1
+    return out
+
+
+def _apply_naka(tokens: list[Token]) -> list[Token]:
+    """中 after a place or a stretch of time means "throughout": 世界中, 一年中 → じゅう."""
+    out = []
+    for i, tok in enumerate(tokens):
+        if tok.surface == "中" and i and to_hiragana(tok.reading) == "ちゅう":
+            prev = tokens[i - 1]
+            # 一年中, 1日中, 一晩中 (all year/day/night); not 4月中 (during April) or 3日中に (within 3 days)
+            span = (prev.pos == "名詞-数詞" and prev.surface[:1] in "一1１"
+                    and prev.surface.endswith(("年", "日", "晩", "週間", "か月", "ヶ月", "カ月")))
+            if prev.surface in _THROUGHOUT or span:
+                tok = Token(tok.surface, "じゅう", tok.pos)
         out.append(tok)
     return out
 
@@ -357,12 +473,15 @@ class Furiganizer:
         if self.builtin_fixes:
             tokens = _apply_builtin_rules(tokens)
             tokens = _apply_token_aligned(tokens, BUILTIN_FIXES)
+            tokens = _apply_numbers(tokens)
+            tokens = _apply_naka(tokens)
         return tokens
 
     def annotate(self, text: str) -> list[Segment]:
         segments: list[Segment] = []
         for tok in self.tokenize(text):
-            for seg in align_reading(tok.surface, tok.reading):
+            parts = tok.segments if tok.segments is not None else align_reading(tok.surface, tok.reading)
+            for seg in (Segment(s.text, s.ruby) for s in parts):
                 if seg.ruby and self.katakana:
                     seg.ruby = to_katakana(seg.ruby)
                 if seg.ruby is None and segments and segments[-1].ruby is None:
