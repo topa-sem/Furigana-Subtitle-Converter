@@ -1,0 +1,248 @@
+{
+ "base_key": [
+  [
+   "ep01.ja.srt",
+   "ep01"
+  ],
+  [
+   "ep01.en.srt",
+   "ep01"
+  ],
+  [
+   "Ep 01.en.sdh.srt",
+   "ep 01"
+  ],
+  [
+   "[Group] Show - 02 (1080p).srt",
+   "[group] show 02 (1080p)"
+  ],
+  [
+   "Show.S01E02.1080p.WEB.AAC2.0.H.264.eng.srt",
+   "show s01e02 1080p web aac2 0 h 264"
+  ],
+  [
+   "Show 1x01.srt",
+   "show 1x01"
+  ],
+  [
+   "Show 01 [eng].srt",
+   "show 01"
+  ],
+  [
+   "Show 01 (English).srt",
+   "show 01"
+  ],
+  [
+   "Show_01_jpn.srt",
+   "show 01"
+  ],
+  [
+   "第12話.srt",
+   "第12話"
+  ],
+  [
+   "Movie.2019.1080p.x265.10bit.srt",
+   "movie 2019 1080p x265 10bit"
+  ],
+  [
+   "show.episode.7.srt",
+   "show episode 7"
+  ],
+  [
+   "Show - 05v2 [ABCD1234].srt",
+   "show 05v2 [abcd1234]"
+  ],
+  [
+   "ep2.srt",
+   "ep2"
+  ],
+  [
+   "ep10.srt",
+   "ep10"
+  ],
+  [
+   "notes.srt",
+   "notes"
+  ],
+  [
+   "S2E3.srt",
+   "s2e3"
+  ],
+  [
+   "Season 2 - E04.ja-JP.srt",
+   "season 2 e04"
+  ],
+  [
+   "Ｓｈｏｗ　０５.srt",
+   "ｓｈｏｗ ０５"
+  ],
+  [
+   ".srt",
+   "srt"
+  ],
+  [
+   "no_numbers_here.srt",
+   "no numbers here"
+  ]
+ ],
+ "episode_key": [
+  [
+   "ep01.ja.srt",
+   [
+    null,
+    1
+   ]
+  ],
+  [
+   "ep01.en.srt",
+   [
+    null,
+    1
+   ]
+  ],
+  [
+   "Ep 01.en.sdh.srt",
+   [
+    null,
+    1
+   ]
+  ],
+  [
+   "[Group] Show - 02 (1080p).srt",
+   [
+    null,
+    2
+   ]
+  ],
+  [
+   "Show.S01E02.1080p.WEB.AAC2.0.H.264.eng.srt",
+   [
+    1,
+    2
+   ]
+  ],
+  [
+   "Show 1x01.srt",
+   [
+    1,
+    1
+   ]
+  ],
+  [
+   "Show 01 [eng].srt",
+   [
+    null,
+    1
+   ]
+  ],
+  [
+   "Show 01 (English).srt",
+   [
+    null,
+    1
+   ]
+  ],
+  [
+   "Show_01_jpn.srt",
+   [
+    null,
+    1
+   ]
+  ],
+  [
+   "第12話.srt",
+   [
+    null,
+    12
+   ]
+  ],
+  [
+   "Movie.2019.1080p.x265.10bit.srt",
+   null
+  ],
+  [
+   "show.episode.7.srt",
+   [
+    null,
+    7
+   ]
+  ],
+  [
+   "Show - 05v2 [ABCD1234].srt",
+   [
+    null,
+    5
+   ]
+  ],
+  [
+   "ep2.srt",
+   [
+    null,
+    2
+   ]
+  ],
+  [
+   "ep10.srt",
+   [
+    null,
+    10
+   ]
+  ],
+  [
+   "notes.srt",
+   null
+  ],
+  [
+   "S2E3.srt",
+   [
+    2,
+    3
+   ]
+  ],
+  [
+   "Season 2 - E04.ja-JP.srt",
+   [
+    null,
+    4
+   ]
+  ],
+  [
+   "Ｓｈｏｗ　０５.srt",
+   [
+    null,
+    5
+   ]
+  ],
+  [
+   ".srt",
+   null
+  ],
+  [
+   "no_numbers_here.srt",
+   null
+  ]
+ ],
+ "natural_sorted": [
+  ".srt",
+  "[Group] Show - 02 (1080p).srt",
+  "ep01.en.srt",
+  "ep01.ja.srt",
+  "ep2.srt",
+  "ep10.srt",
+  "Ep 01.en.sdh.srt",
+  "Movie.2019.1080p.x265.10bit.srt",
+  "no_numbers_here.srt",
+  "notes.srt",
+  "S2E3.srt",
+  "Season 2 - E04.ja-JP.srt",
+  "Show 01 (English).srt",
+  "Show 01 [eng].srt",
+  "Show 1x01.srt",
+  "Show - 05v2 [ABCD1234].srt",
+  "show.episode.7.srt",
+  "Show.S01E02.1080p.WEB.AAC2.0.H.264.eng.srt",
+  "Show_01_jpn.srt",
+  "第12話.srt",
+  "Ｓｈｏｗ　０５.srt"
+ ]
+}
