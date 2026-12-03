@@ -54,6 +54,18 @@ Run `bash install.sh` again to update. `bash install.sh --uninstall` removes eve
 Other Linux distributions work too: install Python 3, Tk and a Japanese font with your package
 manager, then run `bash install.sh`. If you use pipx, `pipx install .` also works.
 
+### Android
+
+An Android app (Android 8.0 or newer) is in [`android/`](android/README.md). It is this converter
+ported to Kotlin: same readings, same layout, and for the same settings and font the same `.ass`
+files. It has the same settings, the live preview and the English track. See
+[android/README.md](android/README.md) to build and install it.
+
+<p align="center">
+  <img src="docs/images/android-app.png" width="70%"
+       alt="The Android app: the Files tab with two subtitles and their English matches and the conversion log, and the Style tab with a preview of Japanese text with furigana under an English line">
+</p>
+
 ## Use
 
 **Window:**
@@ -236,6 +248,9 @@ python tools/preview.py episode01.ass --video episode01.mkv
 ```
 python -m pytest tests
 ```
+
+The Android version has its own tests, which compare its results with this converter's; see
+[android/README.md](android/README.md#tests).
 
 Output was verified by rendering with libass (the engine in mpv, VLC and ffmpeg), on Windows
 and on Arch Linux.
