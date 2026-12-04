@@ -7,19 +7,50 @@ The conversion code is a Kotlin port of `furigana_ass`. It uses the same Sudachi
 reads fonts the same way, so for the same settings and font it writes **the same `.ass` file**
 as the desktop version. The tests check this (see [Tests](#tests)).
 
-## Build and install
+## Install
 
-There is no published APK yet. To build one, install [Android Studio](https://developer.android.com/studio)
-(or a JDK 17+ and the Android SDK), then:
+On the phone, open the [latest release](https://github.com/topa-sem/Furigana-Subtitle-Converter/releases/latest),
+download the `.apk` file under **Assets** and open it. The first time, Android asks you to allow
+installing apps from your browser or file manager: allow it, then tap **Install**.
+
+A newer version installs over the old one and keeps your settings and the dictionary.
+
+## Build from source
+
+Install [Android Studio](https://developer.android.com/studio) (or a JDK 17+ and the Android SDK),
+then:
 
 ```
 cd android
 ./gradlew :app:assembleDebug
 ```
 
-The APK is `app/build/outputs/apk/debug/app-debug.apk`. Install it with
-`adb install app/build/outputs/apk/debug/app-debug.apk`, or copy it to the phone and open it.
-You can also open the `android` folder in Android Studio and press Run.
+(On Windows, `gradlew.bat`.) The APK is `app/build/outputs/apk/debug/app-debug.apk`. Install it
+with `adb install app/build/outputs/apk/debug/app-debug.apk`, or copy it to the phone and open
+it. You can also open the `android` folder in Android Studio and press Run.
+
+## Make a release
+
+1. In `app/build.gradle.kts`, raise `versionCode` (it must always go up: 1, 2, 3…) and set
+   `versionName` to the new version, for example `"1.1"`. Commit and push to `main`.
+2. Build the release APK:
+
+   ```
+   cd android
+   ./gradlew :app:assembleRelease
+   ```
+
+   It is `app/build/outputs/apk/release/app-release.apk`. Rename it, for example to
+   `FuriganaSubtitles-v1.1.apk`.
+3. On GitHub, open **Releases → Draft a new release**. Under **Choose a tag**, type `v1.1` and
+   pick **Create new tag on publish**, with `main` as the target. Add a title and notes, drag the
+   APK into the box at the bottom, wait for the upload to finish, then click **Publish release**.
+
+Release builds are signed with the debug key of the PC that builds them
+(`~/.android/debug.keystore`, which Android Studio creates). Android installs an update over an
+earlier version only if both are signed with the same key, so build every release on the same PC,
+or copy that file to the new one. Otherwise people must uninstall the old version first, and lose
+its settings and dictionary.
 
 ## Use
 

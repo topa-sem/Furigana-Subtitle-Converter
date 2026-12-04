@@ -21,6 +21,10 @@ android {
 
     buildTypes {
         release {
+            // Signed with this PC's debug key (~/.android/debug.keystore), so there is no
+            // password to manage. Updates install over an earlier version only if they are
+            // signed with the same key: build releases on this PC, or keep a copy of that file.
+            signingConfig = signingConfigs.getByName("debug")
             // Sudachi creates its plugins by reflection from names in its settings, so the code
             // must not be shrunk or renamed.
             optimization {

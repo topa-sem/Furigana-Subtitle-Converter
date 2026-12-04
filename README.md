@@ -58,8 +58,9 @@ manager, then run `bash install.sh`. If you use pipx, `pipx install .` also work
 
 An Android app (Android 8.0 or newer) is in [`android/`](android/README.md). It is this converter
 ported to Kotlin: same readings, same layout, and for the same settings and font the same `.ass`
-files. It has the same settings, the live preview and the English track. See
-[android/README.md](android/README.md) to build and install it.
+files. It has the same settings, the live preview and the English track. Download the APK from
+the [latest release](https://github.com/topa-sem/Furigana-Subtitle-Converter/releases/latest);
+[android/README.md](android/README.md) explains how to install, use and build it.
 
 <p align="center">
   <img src="docs/images/android-app.png" width="70%"
